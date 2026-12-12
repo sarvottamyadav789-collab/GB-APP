@@ -1,0 +1,271 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // Global Default-Deny Safety Net
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    // Core Reusable Primitives
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isVerifiedUser() {
+      return isSignedIn() && request.auth.token.email_verified == true;
+    }
+
+    function isAdmin() {
+      return isVerifiedUser()
+        && (
+          request.auth.token.email == 'sarvottamyadav789@gmail.com'
+          || request.auth.token.email == 'gbclasses8@gmail.com'
+          || exists(/databases/$(database)/documents/admins/$(request.auth.uid))
+        );
+    }
+
+    // Entity Validators
+    function isValidCustomPlatformShape(data) {
+      return data.keys().hasAll(['name', 'url', 'iconUrl', 'createdBy', 'createdAt'])
+        && data.keys().hasOnly([
+          'name', 'subtitle', 'url', 'iconUrl', 'openMode', 'order', 'createdBy', 'createdAt', 'updatedAt'
+        ])
+        && data.name is string && data.name.size() >= 1 && data.name.size() <= 80
+        && (!('subtitle' in data) || (data.subtitle is string && data.subtitle.size() <= 100))
+        && data.url is string && data.url.size() <= 500
+        && (data.url == '' || data.url.matches('^https?://.*'))
+        && data.iconUrl is string && data.iconUrl.size() >= 4 && data.iconUrl.size() <= 200000
+        && (data.iconUrl.matches('^https?://.*') || data.iconUrl.matches('^data:image/.*') || data.iconUrl.matches('^/.*'))
+        && (!('openMode' in data) || (data.openMode is string && data.openMode in ['in_app', 'same_tab']))
+        && (!('order' in data) || (data.order is int && data.order >= 1 && data.order <= 9999))
+        && data.createdBy is string && data.createdBy.size() >= 1 && data.createdBy.size() <= 128
+        && data.createdAt is timestamp
+        && (!('updatedAt' in data) || data.updatedAt is timestamp);
+    }
+
+    function isValidCustomPlatformCreate(data) {
+      return isValidCustomPlatformShape(data)
+        && data.createdBy == request.auth.uid
+        && data.createdAt == request.time
+        && !('updatedAt' in data);
+    }
+
+    function isValidCustomPlatformUpdate(newData, oldData) {
+      return isValidCustomPlatformShape(newData)
+        && newData.diff(oldData).affectedKeys().hasOnly([
+          'name', 'subtitle', 'url', 'iconUrl', 'openMode', 'order', 'updatedAt'
+        ])
+        && newData.createdBy == oldData.createdBy
+        && newData.createdAt == oldData.createdAt
+        && newData.updatedAt == request.time;
+    }
+
+    function isValidCarouselBanner(data) {
+      return data.keys().hasAll(['imageUrl', 'createdBy', 'createdAt'])
+        && data.keys().hasOnly(['imageUrl', 'title', 'linkUrl', 'createdBy', 'createdAt'])
+        && data.imageUrl is string && data.imageUrl.size() >= 4 && data.imageUrl.size() <= 350000
+        && (data.imageUrl.matches('^https?://.*') || data.imageUrl.matches('^data:image/.*') || data.imageUrl.matches('^/.*'))
+        && (!('title' in data) || (data.title is string && data.title.size() <= 100))
+        && (!('linkUrl' in data) || (data.linkUrl is string && data.linkUrl.size() <= 500))
+        && data.createdBy is string && data.createdBy == request.auth.uid
+        && data.createdAt == request.time;
+    }
+
+    function isValidPostShape(data) {
+      return data.keys().hasAll([
+          'title', 'isPoll', 'options', 'optionVotes', 'totalVotes',
+          'reactionCounts', 'dateLabel', 'timeLabel', 'createdBy', 'createdAt'
+        ])
+        && data.keys().hasOnly([
+          'title', 'body', 'isPoll', 'options', 'optionVotes', 'totalVotes',
+          'reactionCounts', 'dateLabel', 'timeLabel', 'createdBy', 'createdAt'
+        ])
+        && data.title is string && data.title.size() >= 1 && data.title.size() <= 300
+        && (!('body' in data) || (data.body is string && data.body.size() <= 2000))
+        && data.isPoll is bool
+        && data.options is list && data.options.size() <= 6
+        && data.optionVotes is map && data.optionVotes.size() <= 6
+        && data.totalVotes is int && data.totalVotes >= 0 && data.totalVotes <= 10000000
+        && data.reactionCounts is map
+        && data.reactionCounts.keys().hasOnly(['❤️', '🔥', '👏', '😢', '😮', '😁'])
+        && data.dateLabel is string && data.dateLabel.size() >= 1 && data.dateLabel.size() <= 40
+        && data.timeLabel is string && data.timeLabel.size() >= 1 && data.timeLabel.size() <= 20
+        && data.createdBy is string && data.createdBy.size() >= 1 && data.createdBy.size() <= 128
+        && data.createdAt is timestamp;
+    }
+
+    function isValidStudentPostInteraction(newData, oldData) {
+      return isValidPostShape(newData)
+        && newData.diff(oldData).affectedKeys().hasOnly(['optionVotes', 'totalVotes', 'reactionCounts'])
+        && newData.title == oldData.title
+        && newData.isPoll == oldData.isPoll
+        && newData.options == oldData.options
+        && newData.dateLabel == oldData.dateLabel
+        && newData.timeLabel == oldData.timeLabel
+        && newData.createdBy == oldData.createdBy
+        && newData.createdAt == oldData.createdAt
+        && newData.optionVotes.keys().hasOnly(oldData.optionVotes.keys())
+        && (newData.totalVotes - oldData.totalVotes) >= 0
+        && (newData.totalVotes - oldData.totalVotes) <= 1;
+    }
+
+    function isValidPrivateComment(data) {
+      return data.keys().hasAll(['postId', 'authorName', 'text', 'timeLabel', 'createdAt'])
+        && data.keys().hasOnly(['postId', 'postTitle', 'authorName', 'text', 'timeLabel', 'createdAt'])
+        && isValidId(data.postId)
+        && exists(/databases/$(database)/documents/posts/$(data.postId))
+        && (!('postTitle' in data) || (data.postTitle is string && data.postTitle.size() <= 300))
+        && data.authorName is string && data.authorName.size() >= 1 && data.authorName.size() <= 80
+        && data.text is string && data.text.size() >= 1 && data.text.size() <= 800
+        && data.timeLabel is string && data.timeLabel.size() >= 1 && data.timeLabel.size() <= 20
+        && data.createdAt == request.time;
+    }
+
+    function isValidAppConfig(data) {
+      return data.keys().hasAll(['telegramTitle', 'telegramUrl', 'telegramPopupEnabled', 'pinnedText', 'updatedAt'])
+        && data.keys().hasOnly([
+          'telegramTitle', 'telegramDescription', 'telegramUrl',
+          'telegramPopupEnabled', 'pinnedText', 'pinnedUrl', 'hubBadgeText', 'updatedAt'
+        ])
+        && data.telegramTitle is string && data.telegramTitle.size() >= 1 && data.telegramTitle.size() <= 80
+        && (!('telegramDescription' in data) || (data.telegramDescription is string && data.telegramDescription.size() <= 240))
+        && data.telegramUrl is string && data.telegramUrl.size() >= 4 && data.telegramUrl.size() <= 300
+        && data.telegramPopupEnabled is bool
+        && data.pinnedText is string && data.pinnedText.size() >= 1 && data.pinnedText.size() <= 120
+        && (!('pinnedUrl' in data) || (data.pinnedUrl is string && data.pinnedUrl.size() <= 300))
+        && (!('hubBadgeText' in data) || (data.hubBadgeText is string && data.hubBadgeText.size() <= 60))
+        && data.updatedAt == request.time;
+    }
+
+    function isValidPushSubscription(data) {
+      return data.keys().hasAll(['endpoint', 'p256dh', 'auth', 'updatedAt'])
+        && data.keys().hasOnly(['endpoint', 'p256dh', 'auth', 'userAgent', 'updatedAt'])
+        && data.endpoint is string && data.endpoint.size() >= 20 && data.endpoint.size() <= 1000
+        && data.endpoint.matches('^https://(fcm\\.googleapis\\.com|updates\\.push\\.services\\.mozilla\\.com|android\\.googleapis\\.com|[a-z0-9\\-]+\\.notify\\.windows\\.com|[a-z0-9\\-]+\\.push\\.apple\\.com)/.*')
+        && data.p256dh is string && data.p256dh.size() >= 16 && data.p256dh.size() <= 200
+        && data.p256dh.matches('^[A-Za-z0-9_\\-+=\\/]+$')
+        && data.auth is string && data.auth.size() >= 12 && data.auth.size() <= 120
+        && data.auth.matches('^[A-Za-z0-9_\\-+=\\/]+$')
+        && (!('userAgent' in data) || (data.userAgent is string && data.userAgent.size() <= 120))
+        && data.updatedAt == request.time;
+    }
+
+    function isValidChatMessage(data) {
+      return data.keys().hasAll(['senderId', 'senderName', 'senderAvatar', 'senderAge', 'senderClass', 'isAdmin', 'text', 'createdAt'])
+        && data.keys().hasOnly([
+          'senderId', 'senderName', 'senderAvatar', 'senderAge', 'senderClass',
+          'isAdmin', 'text', 'replyToId', 'replyToName', 'replyToText', 'createdAt'
+        ])
+        && data.senderId is string && data.senderId.size() >= 1 && data.senderId.size() <= 64
+        && data.senderId.matches('^[a-zA-Z0-9_\\-]+$')
+        && data.senderName is string && data.senderName.size() >= 1 && data.senderName.size() <= 50
+        && data.senderAvatar is string && data.senderAvatar.size() >= 1 && data.senderAvatar.size() <= 40000
+        && (data.senderAvatar.matches('^avatar:[a-z0-9_\\-]+$') || data.senderAvatar.matches('^data:image/.*') || data.senderAvatar.matches('^https://.*'))
+        && data.senderAge is int && data.senderAge >= 8 && data.senderAge <= 60
+        && data.senderClass is string && data.senderClass.size() >= 1 && data.senderClass.size() <= 30
+        && data.isAdmin is bool && (data.isAdmin == false || isAdmin())
+        && data.text is string && data.text.size() >= 1 && data.text.size() <= 500
+        && (!('replyToId' in data) || (isValidId(data.replyToId) && exists(/databases/$(database)/documents/chat_messages/$(data.replyToId))))
+        && (!('replyToName' in data) || (data.replyToName is string && data.replyToName.size() >= 1 && data.replyToName.size() <= 50))
+        && (!('replyToText' in data) || (data.replyToText is string && data.replyToText.size() >= 1 && data.replyToText.size() <= 140))
+        && data.createdAt == request.time;
+    }
+
+    // 1. Custom Platforms (Permanent — Admin can add & edit order/URL/icon, NEVER deletable!)
+    match /custom_platforms/{platformId} {
+      allow list: if true;
+      allow get: if isValidId(platformId);
+      allow create: if isValidId(platformId) && isAdmin() && isValidCustomPlatformCreate(incoming());
+      allow update: if isValidId(platformId) && isAdmin() && isValidCustomPlatformUpdate(incoming(), existing());
+      allow delete: if false;
+    }
+
+    // 2. 16:9 Carousel Banners (Admin can add and delete; all users read in real time)
+    match /carousel_banners/{bannerId} {
+      allow list: if true;
+      allow get: if isValidId(bannerId);
+      allow create: if isValidId(bannerId) && isAdmin() && isValidCarouselBanner(incoming());
+      allow update: if false;
+      allow delete: if isValidId(bannerId) && isAdmin();
+    }
+
+    // 3. Posts & Polls (Admin creates/deletes; students submit real votes & reactions)
+    match /posts/{postId} {
+      allow list: if true;
+      allow get: if isValidId(postId);
+      allow create: if isValidId(postId)
+        && isAdmin()
+        && isValidPostShape(incoming())
+        && incoming().createdBy == request.auth.uid
+        && incoming().createdAt == request.time;
+      allow update: if isValidId(postId) && (
+        (isAdmin()
+          && isValidPostShape(incoming())
+          && incoming().createdBy == existing().createdBy
+          && incoming().createdAt == existing().createdAt)
+        || isValidStudentPostInteraction(incoming(), existing())
+      );
+      allow delete: if isValidId(postId) && isAdmin();
+    }
+
+    // 4. Private Comments (Students can submit; ONLY Admin can read or delete)
+    match /private_comments/{commentId} {
+      allow list: if isAdmin();
+      allow get: if isValidId(commentId) && isAdmin();
+      allow create: if isValidId(commentId) && isValidPrivateComment(incoming());
+      allow update: if false;
+      allow delete: if isValidId(commentId) && isAdmin();
+    }
+
+    // 5. Global App Configuration
+    match /app_config/{configId} {
+      allow list: if true;
+      allow get: if isValidId(configId);
+      allow create, update: if isValidId(configId) && isAdmin() && isValidAppConfig(incoming());
+      allow delete: if false;
+    }
+
+    // 6. Web Push Subscriptions (Devices opt-in; ONLY Admin can read/broadcast/prune)
+    match /push_subscriptions/{subId} {
+      allow list: if isAdmin();
+      allow get: if isValidId(subId) && isAdmin();
+      allow create: if isValidId(subId) && isValidPushSubscription(incoming());
+      allow update: if isValidId(subId)
+        && isValidPushSubscription(incoming())
+        && incoming().diff(existing()).affectedKeys().hasOnly(['endpoint', 'p256dh', 'auth', 'userAgent', 'updatedAt']);
+      allow delete: if isValidId(subId) && isAdmin();
+    }
+
+    // 7. Live Student Community Chat (Registered student profiles post; immutable; Admin moderates/deletes)
+    match /chat_messages/{messageId} {
+      allow list: if true;
+      allow get: if isValidId(messageId);
+      allow create: if isValidId(messageId) && isValidChatMessage(incoming());
+      allow update: if false;
+      allow delete: if isValidId(messageId) && isAdmin();
+    }
+
+    // 8. Admins Lockbox (Server/Console managed only)
+    match /admins/{uid} {
+      allow read, write: if false;
+    }
+
+    // 9. Startup Connection Validation Probe
+    match /test/connection {
+      allow get: if true;
+    }
+  }
+}

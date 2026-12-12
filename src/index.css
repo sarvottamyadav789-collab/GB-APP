@@ -1,0 +1,485 @@
+@import "tailwindcss";
+@custom-variant dark (&:where(.dark, .dark *));
+
+@layer base {
+  html {
+    font-family: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
+    background-color: #050814;
+    color: #ffffff;
+    -webkit-tap-highlight-color: transparent;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  body {
+    font-family: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
+    background-color: #050814;
+    color: #ffffff;
+    overflow-x: clip;
+    -webkit-tap-highlight-color: transparent;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  h1,
+  h2,
+  h3,
+  .font-display {
+    font-family: 'Outfit', 'Plus Jakarta Sans', system-ui, sans-serif;
+  }
+}
+
+/* =========================================================
+   GPU-COMPOSITED KEYFRAMES (transform & opacity ONLY = 60fps)
+   ========================================================= */
+
+@keyframes spinSlow {
+  from {
+    transform: rotate(0deg);
+  }
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@keyframes spinReverse {
+  from {
+    transform: rotate(360deg);
+  }
+  to {
+    transform: rotate(0deg);
+  }
+}
+
+@keyframes starTwinkle {
+  0%,
+  100% {
+    opacity: 0.22;
+    transform: scale(0.85);
+  }
+  50% {
+    opacity: 0.95;
+    transform: scale(1.2);
+  }
+}
+
+@keyframes shootingStar {
+  0% {
+    opacity: 0;
+    transform: translate3d(0, 0, 0) rotate(-35deg) scaleX(0.35);
+  }
+  7% {
+    opacity: 0.95;
+    transform: translate3d(-55px, 38px, 0) rotate(-35deg) scaleX(1.05);
+  }
+  22% {
+    opacity: 0;
+    transform: translate3d(-260px, 182px, 0) rotate(-35deg) scaleX(0.55);
+  }
+  100% {
+    opacity: 0;
+    transform: translate3d(-260px, 182px, 0) rotate(-35deg) scaleX(0.55);
+  }
+}
+
+@keyframes auroraDriftA {
+  0%,
+  100% {
+    transform: translate3d(0, 0, 0) scale(1);
+    opacity: 0.78;
+  }
+  50% {
+    transform: translate3d(28px, 18px, 0) scale(1.08);
+    opacity: 1;
+  }
+}
+
+@keyframes auroraDriftB {
+  0%,
+  100% {
+    transform: translate3d(0, 0, 0) scale(1);
+    opacity: 0.65;
+  }
+  50% {
+    transform: translate3d(-26px, -20px, 0) scale(1.1);
+    opacity: 0.95;
+  }
+}
+
+@keyframes floatSlow {
+  0%,
+  100% {
+    transform: translate3d(0, 0, 0);
+  }
+  50% {
+    transform: translate3d(0, -7px, 0);
+  }
+}
+
+@keyframes pulseRing {
+  0% {
+    transform: scale(0.84);
+    opacity: 0.65;
+  }
+  75%,
+  100% {
+    transform: scale(1.38);
+    opacity: 0;
+  }
+}
+
+@keyframes modalPopIn {
+  from {
+    opacity: 0;
+    transform: translate3d(0, 16px, 0) scale(0.94);
+  }
+  to {
+    opacity: 1;
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+}
+
+@keyframes cardReveal {
+  from {
+    opacity: 0;
+    transform: translate3d(0, 14px, 0) scale(0.975);
+  }
+  to {
+    opacity: 1;
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+}
+
+@keyframes toastSlideIn {
+  from {
+    opacity: 0;
+    transform: translate3d(-50%, -14px, 0) scale(0.94);
+  }
+  to {
+    opacity: 1;
+    transform: translate3d(-50%, 0, 0) scale(1);
+  }
+}
+
+@keyframes sheenSweep {
+  0% {
+    transform: translate3d(-150%, 0, 0) skewX(-22deg);
+    opacity: 0;
+  }
+  12% {
+    opacity: 0.55;
+  }
+  38% {
+    transform: translate3d(260%, 0, 0) skewX(-22deg);
+    opacity: 0;
+  }
+  100% {
+    transform: translate3d(260%, 0, 0) skewX(-22deg);
+    opacity: 0;
+  }
+}
+
+@keyframes gradientFlow {
+  0% {
+    background-position: 0% 50%;
+  }
+  50% {
+    background-position: 100% 50%;
+  }
+  100% {
+    background-position: 0% 50%;
+  }
+}
+
+@keyframes starPop {
+  0% {
+    transform: scale(1);
+  }
+  40% {
+    transform: scale(1.32) rotate(16deg);
+  }
+  75% {
+    transform: scale(0.92) rotate(-6deg);
+  }
+  100% {
+    transform: scale(1) rotate(0deg);
+  }
+}
+
+@keyframes slideProgress {
+  from {
+    transform: scaleX(0);
+  }
+  to {
+    transform: scaleX(1);
+  }
+}
+
+@keyframes flameFlicker {
+  0%,
+  100% {
+    transform: scale(1) rotate(0deg);
+  }
+  50% {
+    transform: scale(1.12) rotate(-4deg);
+  }
+}
+
+@keyframes splashCrestIn {
+  0% {
+    opacity: 0;
+    transform: translate3d(0, 18px, 0) scale(0.72) rotate(-6deg);
+  }
+  65% {
+    opacity: 1;
+    transform: translate3d(0, -3px, 0) scale(1.04) rotate(1.5deg);
+  }
+  100% {
+    opacity: 1;
+    transform: translate3d(0, 0, 0) scale(1) rotate(0deg);
+  }
+}
+
+@keyframes sparkRise {
+  0% {
+    opacity: 0;
+    transform: translate3d(0, 20px, 0) scale(0.4);
+  }
+  28% {
+    opacity: 0.95;
+    transform: translate3d(0, -6px, 0) scale(1.1);
+  }
+  100% {
+    opacity: 0;
+    transform: translate3d(0, -56px, 0) scale(0.3);
+  }
+}
+
+@keyframes lineExpand {
+  0% {
+    opacity: 0;
+    transform: scaleX(0);
+  }
+  100% {
+    opacity: 1;
+    transform: scaleX(1);
+  }
+}
+
+/* =========================================================
+   UTILITY ANIMATION CLASSES
+   ========================================================= */
+
+.animate-splash-crest {
+  animation: splashCrestIn 0.72s cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+.animate-spark-rise {
+  animation: sparkRise 2.6s ease-out infinite;
+}
+
+.animate-line-expand {
+  animation: lineExpand 0.7s cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+.animate-spin-loader {
+  animation: spinSlow 0.85s linear infinite;
+}
+
+.animate-spin-orbit {
+  animation: spinSlow 11s linear infinite;
+}
+
+.animate-spin-orbit-slow {
+  animation: spinSlow 18s linear infinite;
+}
+
+.animate-spin-reverse {
+  animation: spinReverse 2.2s linear infinite;
+}
+
+.animate-spin-reverse-slow {
+  animation: spinReverse 7.5s linear infinite;
+}
+
+.animate-twinkle {
+  animation: starTwinkle 4s ease-in-out infinite;
+}
+
+.animate-shooting-star {
+  animation: shootingStar 8.5s cubic-bezier(0.22, 1, 0.36, 1) infinite;
+}
+
+.animate-aurora-a {
+  animation: auroraDriftA 11s ease-in-out infinite;
+}
+
+.animate-aurora-b {
+  animation: auroraDriftB 14s ease-in-out infinite;
+}
+
+.animate-float-slow {
+  animation: floatSlow 4s ease-in-out infinite;
+}
+
+.animate-pulse-ring {
+  animation: pulseRing 2.6s cubic-bezier(0.16, 1, 0.3, 1) infinite;
+}
+
+.animate-modal-in {
+  animation: modalPopIn 0.26s cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+.animate-card-reveal {
+  animation: cardReveal 0.36s cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+.animate-toast-in {
+  animation: toastSlideIn 0.26s cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+.animate-gradient-text {
+  background-size: 220% auto;
+  animation: gradientFlow 5.5s ease-in-out infinite;
+}
+
+.animate-star-pop {
+  animation: starPop 0.38s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.animate-flame {
+  animation: flameFlicker 2.2s ease-in-out infinite;
+}
+
+.animate-slide-progress {
+  transform-origin: left center;
+  animation: slideProgress 4.8s linear forwards;
+}
+
+/* Theme-aware luminous border & glow variables */
+:root,
+[data-theme='cyan'] {
+  --beam-1: rgba(94, 234, 212, 0.78);
+  --beam-2: rgba(56, 189, 248, 0.95);
+  --beam-3: rgba(129, 140, 248, 0.78);
+  --beam-base: rgba(56, 189, 248, 0.2);
+  --accent-glow: rgba(56, 189, 248, 0.24);
+  --accent-ring: #38bdf8;
+}
+
+[data-theme='emerald'] {
+  --beam-1: rgba(110, 231, 183, 0.78);
+  --beam-2: rgba(16, 185, 129, 0.95);
+  --beam-3: rgba(45, 212, 191, 0.78);
+  --beam-base: rgba(16, 185, 129, 0.2);
+  --accent-glow: rgba(16, 185, 129, 0.24);
+  --accent-ring: #10b981;
+}
+
+[data-theme='violet'] {
+  --beam-1: rgba(196, 181, 253, 0.78);
+  --beam-2: rgba(168, 85, 247, 0.95);
+  --beam-3: rgba(244, 114, 182, 0.78);
+  --beam-base: rgba(168, 85, 247, 0.2);
+  --accent-glow: rgba(168, 85, 247, 0.26);
+  --accent-ring: #a855f7;
+}
+
+[data-theme='gold'] {
+  --beam-1: rgba(253, 230, 138, 0.8);
+  --beam-2: rgba(245, 158, 11, 0.95);
+  --beam-3: rgba(251, 113, 133, 0.78);
+  --beam-base: rgba(245, 158, 11, 0.2);
+  --accent-glow: rgba(245, 158, 11, 0.25);
+  --accent-ring: #f59e0b;
+}
+
+.border-beam-frame {
+  position: relative;
+  padding: 1.5px;
+  background: linear-gradient(
+    135deg,
+    var(--beam-1) 0%,
+    var(--beam-2) 28%,
+    var(--beam-3) 56%,
+    rgba(255, 255, 255, 0.14) 82%,
+    var(--beam-base) 100%
+  );
+}
+
+/* Sweeping diagonal light sheen for primary CTA buttons & hero cards */
+.btn-shimmer {
+  position: relative;
+  overflow: hidden;
+}
+
+.btn-shimmer::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  width: 44%;
+  background: linear-gradient(
+    90deg,
+    transparent 0%,
+    rgba(255, 255, 255, 0.42) 50%,
+    transparent 100%
+  );
+  pointer-events: none;
+  animation: sheenSweep 3.8s cubic-bezier(0.22, 1, 0.36, 1) infinite;
+}
+
+.banner-sheen::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  width: 36%;
+  background: linear-gradient(
+    90deg,
+    transparent 0%,
+    rgba(255, 255, 255, 0.12) 50%,
+    transparent 100%
+  );
+  pointer-events: none;
+  z-index: 15;
+  animation: sheenSweep 6.2s cubic-bezier(0.22, 1, 0.36, 1) infinite;
+}
+
+/* Reduced motion & ultra-effects off safety */
+@media (prefers-reduced-motion: reduce) {
+  .animate-twinkle,
+  .animate-shooting-star,
+  .animate-aurora-a,
+  .animate-aurora-b,
+  .animate-float-slow,
+  .animate-pulse-ring,
+  .animate-spin-orbit,
+  .animate-spin-orbit-slow,
+  .animate-spin-reverse,
+  .animate-spin-reverse-slow,
+  .animate-modal-in,
+  .animate-card-reveal,
+  .animate-toast-in,
+  .animate-gradient-text,
+  .animate-star-pop,
+  .animate-flame,
+  .animate-splash-crest,
+  .animate-spark-rise,
+  .animate-line-expand,
+  .btn-shimmer::after,
+  .banner-sheen::after {
+    animation: none !important;
+  }
+}
+
+/* Custom sleek scrollbar */
+::-webkit-scrollbar {
+  width: 4px;
+  height: 4px;
+}
+
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+::-webkit-scrollbar-thumb {
+  background: rgba(56, 189, 248, 0.32);
+  border-radius: 9999px;
+}

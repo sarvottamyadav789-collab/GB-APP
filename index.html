@@ -1,0 +1,54 @@
+<!doctype html>
+<html lang="en" class="dark">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+    <title>GB STUDY</title>
+    <meta name="description" content="GB STUDY — All-in-one study platform hub for students with 200+ batches, live classes, notes, and community updates." />
+    <meta property="og:title" content="GB STUDY" />
+    <meta property="og:description" content="GB STUDY — All-in-one study platform hub for students with 200+ batches, live classes, notes, and community updates." />
+    <meta property="og:type" content="website" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="theme-color" content="#060913" />
+    <meta name="mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+    <meta name="apple-mobile-web-app-title" content="GB STUDY" />
+    <link rel="icon" type="image/png" href="/gb-study-icon.png" />
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600;700;800&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
+    <style>
+      #gb-boot-offline{display:none;position:fixed;inset:0;z-index:9999;align-items:center;justify-content:center;background:rgba(4,7,17,.94);padding:20px;font-family:'Plus Jakarta Sans',system-ui,-apple-system,sans-serif}
+      #gb-boot-offline.show{display:flex}
+      .gb-bo-card{width:100%;max-width:352px;border-radius:28px;border:1px solid rgba(56,189,248,.28);background:linear-gradient(180deg,#121c34,#0c1324 55%,#080d1a);padding:28px 24px;text-align:center;color:#fff;box-shadow:0 28px 72px rgba(0,0,0,.85),0 0 36px rgba(56,189,248,.16)}
+      .gb-bo-ico{width:64px;height:64px;margin:0 auto 18px;border-radius:18px;display:flex;align-items:center;justify-content:center;border:1px solid rgba(56,189,248,.32);background:rgba(56,189,248,.12);color:#38bdf8}
+      .gb-bo-title{margin:0;font-size:21px;font-weight:800;letter-spacing:-.02em}
+      .gb-bo-desc{margin:10px 0 0;font-size:13.5px;line-height:1.55;color:#cbd5e1}
+      .gb-bo-btn{margin-top:20px;width:100%;border:0;border-radius:16px;padding:14px 20px;font-size:15px;font-weight:700;color:#050814;background:linear-gradient(90deg,#5eead4,#47c8ff,#7b8dff);cursor:pointer}
+    </style>
+  </head>
+  <body class="bg-[#060913] text-white antialiased selection:bg-cyan-500/30 selection:text-cyan-200">
+    <div id="gb-boot-offline" role="alertdialog" aria-modal="true" aria-label="No Internet Connection">
+      <div class="gb-bo-card">
+        <div class="gb-bo-ico" aria-hidden="true">
+          <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><line x1="2" y1="2" x2="22" y2="22"></line><path d="M8.5 16.5a5 5 0 0 1 7 0"></path><path d="M2 8.82a15 15 0 0 1 4.17-2.65"></path><path d="M10.66 5c4.01-.36 8.14.9 11.34 3.76"></path><path d="M16.85 11.25a10 10 0 0 1 2.22 1.68"></path><path d="M5 13a10 10 0 0 1 5.24-2.76"></path><line x1="12" y1="20" x2="12.01" y2="20"></line></svg>
+        </div>
+        <h2 class="gb-bo-title">No Internet Connection</h2>
+        <p class="gb-bo-desc">GB STUDY chalane ke liye apna Mobile Data ya Wi-Fi on karein. Network aate hi app chalu ho jayega.</p>
+        <button type="button" class="gb-bo-btn" onclick="location.reload()">Retry Connection</button>
+      </div>
+    </div>
+    <script>
+      (function(){
+        var el=document.getElementById('gb-boot-offline');
+        if(!el)return;
+        if(typeof navigator!=='undefined'&&!navigator.onLine){el.classList.add('show');}
+        window.addEventListener('online',function(){if(el&&el.parentNode){location.reload();}});
+      })();
+    </script>
+    <div id="root"></div>
+    <script type="module" src="/src/main.tsx"></script>
+  </body>
+</html>

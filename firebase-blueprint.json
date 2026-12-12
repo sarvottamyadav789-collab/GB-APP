@@ -1,0 +1,396 @@
+{
+  "entities": {
+    "CustomPlatform": {
+      "title": "CustomPlatform",
+      "description": "Permanent study platform added by Admin.",
+      "type": "object",
+      "properties": {
+        "name": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 80,
+          "description": "Display name of the platform."
+        },
+        "subtitle": {
+          "type": "string",
+          "maxLength": 100,
+          "description": "Optional subtitle or badge tag."
+        },
+        "url": {
+          "type": "string",
+          "maxLength": 500,
+          "pattern": "^(|https?://.*)",
+          "description": "Target HTTP/HTTPS URL of the platform, or empty string for Upcoming platforms."
+        },
+        "iconUrl": {
+          "type": "string",
+          "minLength": 4,
+          "maxLength": 200000,
+          "pattern": "^(https?://.*|data:image/.*|/.*)",
+          "description": "Icon image URL or compressed base64 data URL."
+        },
+        "openMode": {
+          "type": "string",
+          "enum": ["in_app", "same_tab"],
+          "description": "Whether the platform opens in the in-app viewer or same tab."
+        },
+        "order": {
+          "type": "integer",
+          "description": "Admin-defined display position number (1-based)."
+        },
+        "createdBy": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "description": "UID of the admin who created the platform."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp of creation."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp of last admin update."
+        }
+      },
+      "required": ["name", "url", "iconUrl", "createdBy", "createdAt"]
+    },
+    "CarouselBanner": {
+      "title": "CarouselBanner",
+      "description": "16:9 promotional banner slide controlled by Admin.",
+      "type": "object",
+      "properties": {
+        "imageUrl": {
+          "type": "string",
+          "minLength": 4,
+          "maxLength": 350000,
+          "pattern": "^(https?://.*|data:image/.*|/.*)",
+          "description": "Banner image URL or compressed base64 data URL."
+        },
+        "title": {
+          "type": "string",
+          "maxLength": 100,
+          "description": "Optional caption or title."
+        },
+        "linkUrl": {
+          "type": "string",
+          "maxLength": 500,
+          "description": "Optional click destination URL."
+        },
+        "createdBy": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "description": "UID of the admin who created the banner."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp of creation."
+        }
+      },
+      "required": ["imageUrl", "createdBy", "createdAt"]
+    },
+    "Post": {
+      "title": "Post",
+      "description": "Community post or interactive poll published by Admin.",
+      "type": "object",
+      "properties": {
+        "title": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 300,
+          "description": "Post headline or poll question."
+        },
+        "body": {
+          "type": "string",
+          "maxLength": 2000,
+          "description": "Optional detailed body text."
+        },
+        "isPoll": {
+          "type": "boolean",
+          "description": "Whether the post includes poll options."
+        },
+        "options": {
+          "type": "array",
+          "description": "Bounded list of up to 6 poll option objects."
+        },
+        "optionVotes": {
+          "type": "object",
+          "description": "Map of optionId to vote count."
+        },
+        "totalVotes": {
+          "type": "integer",
+          "description": "Total votes cast across all options."
+        },
+        "reactionCounts": {
+          "type": "object",
+          "description": "Map of allowed emoji reactions to counts."
+        },
+        "dateLabel": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 40,
+          "description": "Formatted date label."
+        },
+        "timeLabel": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 20,
+          "description": "Formatted time label."
+        },
+        "createdBy": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "description": "UID of the admin who created the post."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp of creation."
+        }
+      },
+      "required": [
+        "title",
+        "isPoll",
+        "options",
+        "optionVotes",
+        "totalVotes",
+        "reactionCounts",
+        "dateLabel",
+        "timeLabel",
+        "createdBy",
+        "createdAt"
+      ]
+    },
+    "PrivateComment": {
+      "title": "PrivateComment",
+      "description": "Private student feedback comment on a post, readable only by Admin.",
+      "type": "object",
+      "properties": {
+        "postId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$",
+          "description": "ID of the post being commented on."
+        },
+        "postTitle": {
+          "type": "string",
+          "maxLength": 300,
+          "description": "Snapshot of the post title."
+        },
+        "authorName": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 80,
+          "description": "Student display name."
+        },
+        "text": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 800,
+          "description": "Comment text."
+        },
+        "timeLabel": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 20,
+          "description": "Formatted time label."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp of creation."
+        }
+      },
+      "required": ["postId", "authorName", "text", "timeLabel", "createdAt"]
+    },
+    "AppConfig": {
+      "title": "AppConfig",
+      "description": "Global application settings controlled by Admin.",
+      "type": "object",
+      "properties": {
+        "telegramTitle": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 80
+        },
+        "telegramDescription": {
+          "type": "string",
+          "maxLength": 240
+        },
+        "telegramUrl": {
+          "type": "string",
+          "minLength": 4,
+          "maxLength": 300
+        },
+        "telegramPopupEnabled": {
+          "type": "boolean"
+        },
+        "pinnedText": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 120
+        },
+        "pinnedUrl": {
+          "type": "string",
+          "maxLength": 300
+        },
+        "hubBadgeText": {
+          "type": "string",
+          "maxLength": 60
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": ["telegramTitle", "telegramUrl", "telegramPopupEnabled", "pinnedText", "updatedAt"]
+    },
+    "PushSubscription": {
+      "title": "PushSubscription",
+      "description": "Web Push notification endpoint and encryption keys for a student device.",
+      "type": "object",
+      "properties": {
+        "endpoint": {
+          "type": "string",
+          "minLength": 20,
+          "maxLength": 1000,
+          "pattern": "^https://(fcm\\.googleapis\\.com|updates\\.push\\.services\\.mozilla\\.com|android\\.googleapis\\.com|[a-z0-9\\-]+\\.notify\\.windows\\.com|[a-z0-9\\-]+\\.push\\.apple\\.com)/.*",
+          "description": "Validated HTTPS Web Push service endpoint URL."
+        },
+        "p256dh": {
+          "type": "string",
+          "minLength": 16,
+          "maxLength": 200,
+          "pattern": "^[A-Za-z0-9_\\-+=\\/]+$",
+          "description": "Client public Diffie-Hellman key."
+        },
+        "auth": {
+          "type": "string",
+          "minLength": 12,
+          "maxLength": 120,
+          "pattern": "^[A-Za-z0-9_\\-+=\\/]+$",
+          "description": "Client Web Push authentication secret."
+        },
+        "userAgent": {
+          "type": "string",
+          "maxLength": 120,
+          "description": "Truncated device platform label."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when subscription was registered or refreshed."
+        }
+      },
+      "required": ["endpoint", "p256dh", "auth", "updatedAt"]
+    },
+    "ChatMessage": {
+      "title": "ChatMessage",
+      "description": "Real-time community chat message sent by a registered student (Name, Profile Icon, Age, Class) or Admin.",
+      "type": "object",
+      "properties": {
+        "senderId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 64,
+          "pattern": "^[a-zA-Z0-9_\\-]+$",
+          "description": "Unique student chat profile ID."
+        },
+        "senderName": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 50,
+          "description": "Student display name."
+        },
+        "senderAvatar": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 40000,
+          "pattern": "^(avatar:[a-z0-9_\\-]+|data:image/.*|https://.*)$",
+          "description": "Preset avatar icon key or compressed profile photo data URL."
+        },
+        "senderAge": {
+          "type": "integer",
+          "description": "Student age (8 to 60)."
+        },
+        "senderClass": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 30,
+          "description": "Student class or target exam (e.g., Class 12, JEE, NEET)."
+        },
+        "isAdmin": {
+          "type": "boolean",
+          "description": "True only when sent by a verified Admin account."
+        },
+        "text": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 500,
+          "description": "Chat message text content."
+        },
+        "replyToId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$",
+          "description": "Optional message ID being replied to."
+        },
+        "replyToName": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 50,
+          "description": "Display name of the message author being replied to."
+        },
+        "replyToText": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 140,
+          "description": "Short excerpt of the message being replied to."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when the chat message was sent."
+        }
+      },
+      "required": ["senderId", "senderName", "senderAvatar", "senderAge", "senderClass", "isAdmin", "text", "createdAt"]
+    }
+  },
+  "firestore": {
+    "/custom_platforms/{platformId}": {
+      "schema": "CustomPlatform",
+      "description": "Permanent custom platforms added by Admin."
+    },
+    "/carousel_banners/{bannerId}": {
+      "schema": "CarouselBanner",
+      "description": "16:9 promotional banner slides."
+    },
+    "/posts/{postId}": {
+      "schema": "Post",
+      "description": "Admin posts and polls with student voting and emoji reactions."
+    },
+    "/private_comments/{commentId}": {
+      "schema": "PrivateComment",
+      "description": "Private student comments visible only to Admin."
+    },
+    "/app_config/{configId}": {
+      "schema": "AppConfig",
+      "description": "Global application configuration document."
+    },
+    "/push_subscriptions/{subId}": {
+      "schema": "PushSubscription",
+      "description": "Web Push subscriptions for student devices, readable and removable only by Admin."
+    },
+    "/chat_messages/{messageId}": {
+      "schema": "ChatMessage",
+      "description": "Live community chat messages between authenticated students and admins."
+    }
+  }
+}
